@@ -1733,8 +1733,40 @@
       container.innerHTML = '';
 
       if (currentStage === 0) {
-        // Tahap 1: Disclaimer + Identitas Peserta
+        // Tahap 1: Disclaimer + Pelatihan PNBP + Identitas Peserta
         container.appendChild(createDisclaimerBox());
+
+        // Pernyataan Pelatihan PNBP
+        (() => {
+          const group = document.createElement('div');
+          group.className = 'field-group';
+          group.dataset.fid = 'setuju_pnbp';
+          const checked = Boolean(formData.setuju_pnbp);
+
+          group.innerHTML = `
+            <label class="field-label">
+              Pelatihan PNBP <span class="req-star">*</span>
+            </label>
+            <label class="consent-item ${checked ? 'is-checked' : ''}">
+              <input type="checkbox" ${checked ? 'checked' : ''} />
+              <span>Saya memahami bahwa pelatihan ini dikenakan biaya PNBP sesuai tarif yang berlaku.</span>
+            </label>
+            <div class="error-feedback">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span class="err-txt">Anda harus mencentang pernyataan Pelatihan PNBP ini sebelum melanjutkan.</span>
+            </div>
+          `;
+
+          const cb = group.querySelector('input');
+          const lbl = group.querySelector('.consent-item');
+          cb.addEventListener('change', () => {
+            formData.setuju_pnbp = cb.checked;
+            saveDraft();
+            lbl.classList.toggle('is-checked', cb.checked);
+            group.classList.remove('has-error');
+          });
+          container.appendChild(group);
+        })();
 
         container.appendChild(createTextField({
           id: 'nama_lengkap',
@@ -2019,6 +2051,7 @@
             title: '1. Identitas Peserta',
             stepIdx: 0,
             rows: [
+              ['Pelatihan PNBP', formData.setuju_pnbp ? 'Menyetujui biaya PNBP sesuai tarif yang berlaku' : 'Belum disetujui'],
               ['Nama Lengkap & Gelar', formData.nama_lengkap],
               ['NIP', formData.nip],
               ['Jenis Kelamin', formData.jenis_kelamin],
@@ -2319,6 +2352,7 @@
       };
 
       if (currentStage === 0) {
+        if (!formData.setuju_pnbp) markError('setuju_pnbp', 'Anda harus mencentang pernyataan Pelatihan PNBP ini.');
         if (!(formData.nama_lengkap || '').trim()) markError('nama_lengkap', 'Nama lengkap beserta gelar wajib diisi.');
         if (!/^\d{18}$/.test(formData.nip || '')) markError('nip', 'NIP harus terdiri dari 18 digit angka.');
         if (!formData.jenis_kelamin) markError('jenis_kelamin');
