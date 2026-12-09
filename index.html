@@ -1172,7 +1172,7 @@
     const PORTAL_CONFIG = {
       storageKey: 'kudagang_portal_metrologi_2027_semua_jabatan_v1',
       // Ganti/isi dengan URL Web App Google Apps Script baru yang terhubung ke spreadsheet tujuan Anda:
-      webhookUrl: 'https://script.google.com/macros/s/AKfycbwNSXuvUnRMBYRFZD1g3XVPp0rwN-yBJSYp2ZMDVPBjyYRr5fmfJyNX0SU9301lHAwr/exec',
+      webhookUrl: '',
       // Tempel link Google Drive (misal: https://drive.google.com/file/d/FILE_ID/view?usp=sharing) atau File ID gambar header di sini:
       headerImageUrl: 'https://lh3.googleusercontent.com/d/1Cc8qyTuSQpuHU8sNbXaJs4f40nMqAEMZ'
     };
@@ -1459,7 +1459,7 @@
         : 'Selanjutnya &rarr;';
     }
 
-    function createTextField({ id, label, hint, placeholder, type = 'text', iconSvg, validator, validMsg, maxLength, numericOnly }) {
+    function createTextField({ id, label, hint, exampleHtml, placeholder, type = 'text', iconSvg, validator, validMsg, maxLength, numericOnly }) {
       const group = document.createElement('div');
       group.className = 'field-group';
       group.dataset.fid = id;
@@ -1473,6 +1473,7 @@
           ${escapeHtml(label)} <span class="req-star">*</span>
           ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
         </label>
+        ${exampleHtml ? `<div style="font-size:12px; color:var(--text-light); margin:-2px 0 8px; line-height:1.5;">${exampleHtml}</div>` : ''}
         <div class="input-box">
           <span class="input-leading-icon" aria-hidden="true">${iconSvg}</span>
           <input
@@ -1594,7 +1595,7 @@
       return group;
     }
 
-    function createSelectField({ id, label, hint, options, required = true, placeholder = 'Pilih salah satu...', searchable = false, onChange }) {
+    function createSelectField({ id, label, hint, options, required = true, placeholder = 'Pilih salah satu...', onChange }) {
       const group = document.createElement('div');
       group.className = 'field-group';
       group.dataset.fid = id;
@@ -1606,7 +1607,6 @@
           ${hint ? `<span class="field-subhint">(${escapeHtml(hint)})</span>` : ''}
         </label>
         <div class="select-filter-wrap">
-          ${searchable ? `<input type="text" class="form-control no-leading" id="search_${id}" placeholder="Ketik untuk mencari cepat..." style="padding:8px 12px; font-size:13px;" />` : ''}
           <select id="select_${id}" class="select-control"></select>
         </div>
         <div class="error-feedback">
@@ -1616,22 +1616,8 @@
       `;
 
       const select = group.querySelector('select');
-      const fillOptions = (filterText = '') => {
-        const q = filterText.toLowerCase();
-        const filtered = options.filter((o) => o.toLowerCase().includes(q));
-        select.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` +
-          filtered.map((o) => `<option value="${escapeHtml(o)}" ${currentVal === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
-        if (currentVal && !filtered.includes(currentVal) && !q) {
-          select.value = '';
-        }
-      };
-
-      fillOptions();
-      if (searchable) {
-        group.querySelector(`#search_${id}`).addEventListener('input', (e) => {
-          fillOptions(e.target.value);
-        });
-      }
+      select.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` +
+        options.map((o) => `<option value="${escapeHtml(o)}" ${currentVal === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
 
       select.addEventListener('change', () => {
         formData[id] = select.value;
@@ -1686,7 +1672,6 @@
             id: 'sub_unit_daerah',
             label: `Kabupaten / Kota (${inst})`,
             options: list,
-            searchable: true,
             placeholder: `Pilih Kabupaten/Kota di ${inst}...`
           }));
         } else {
@@ -1733,40 +1718,8 @@
       container.innerHTML = '';
 
       if (currentStage === 0) {
-        // Tahap 1: Disclaimer + Pelatihan PNBP + Identitas Peserta
+        // Tahap 1: Disclaimer + Identitas Peserta
         container.appendChild(createDisclaimerBox());
-
-        // Pernyataan Pelatihan PNBP
-        (() => {
-          const group = document.createElement('div');
-          group.className = 'field-group';
-          group.dataset.fid = 'setuju_pnbp';
-          const checked = Boolean(formData.setuju_pnbp);
-
-          group.innerHTML = `
-            <label class="field-label">
-              Pelatihan PNBP <span class="req-star">*</span>
-            </label>
-            <label class="consent-item ${checked ? 'is-checked' : ''}">
-              <input type="checkbox" ${checked ? 'checked' : ''} />
-              <span>Saya memahami bahwa pelatihan ini dikenakan biaya PNBP sesuai tarif yang berlaku.</span>
-            </label>
-            <div class="error-feedback">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span class="err-txt">Anda harus mencentang pernyataan Pelatihan PNBP ini sebelum melanjutkan.</span>
-            </div>
-          `;
-
-          const cb = group.querySelector('input');
-          const lbl = group.querySelector('.consent-item');
-          cb.addEventListener('change', () => {
-            formData.setuju_pnbp = cb.checked;
-            saveDraft();
-            lbl.classList.toggle('is-checked', cb.checked);
-            group.classList.remove('has-error');
-          });
-          container.appendChild(group);
-        })();
 
         container.appendChild(createTextField({
           id: 'nama_lengkap',
@@ -1852,7 +1805,6 @@
           id: 'jabatan',
           label: 'Jabatan',
           options: JABATAN_OPTIONS,
-          searchable: true,
           placeholder: 'Pilih Jabatan Anda...',
           onChange: (val) => {
             if (val !== 'Lainnya') delete formData.jabatan_lainnya;
@@ -1882,33 +1834,24 @@
         // Tahap 3: Informasi Instansi & Kontak
         container.appendChild(createTextField({
           id: 'no_hp',
-          label: 'Nomor HP',
+          label: 'Nomor WhatsApp',
           hint: 'Angka saja tanpa pemisah/spasi',
           placeholder: '081234567890',
           maxLength: 15,
           numericOnly: true,
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
           validator: (v) => /^0?\d{9,14}$/.test(v),
-          validMsg: 'Nomor HP valid.'
+          validMsg: 'Nomor WhatsApp valid.'
         }));
 
         container.appendChild(createTextField({
           id: 'email_pribadi',
-          label: 'Email',
+          label: 'Email Pribadi',
           type: 'email',
-          placeholder: 'nama@instansi.go.id',
+          placeholder: 'nama@gmail.com',
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>',
           validator: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-          validMsg: 'Format email valid.'
-        }));
-
-        container.appendChild(createTextField({
-          id: 'nama_unit_kerja',
-          label: 'Nama Unit Kerja',
-          placeholder: 'Contoh: UPTD Metrologi Legal Dinas Perdagangan...',
-          iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
-          validator: (v) => v.trim().length >= 3,
-          validMsg: 'Nama unit kerja tercatat.'
+          validMsg: 'Format email pribadi valid.'
         }));
 
         const subRegionSlot = document.createElement('div');
@@ -1916,8 +1859,7 @@
           id: 'instansi_induk',
           label: 'Kementerian/Lembaga/Pemerintah Kabupaten/Kota yang menaungi unit kerja Anda',
           options: INSTITUTIONS.map((i) => i.label),
-          searchable: true,
-          placeholder: 'Cari & pilih Kementerian / Provinsi...',
+          placeholder: 'Pilih Kementerian / Provinsi...',
           onChange: (val) => {
             delete formData.sub_unit_daerah;
             saveDraft();
@@ -1930,6 +1872,16 @@
           const meta = INSTITUTIONS.find((i) => i.label === formData.instansi_induk);
           loadRegencies(meta?.code, subRegionSlot);
         }
+
+        container.appendChild(createTextField({
+          id: 'nama_unit_kerja',
+          label: 'Nama Unit Kerja',
+          exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>Bidang Metrologi Dinas Perindag Kota Pagar Alam</span></div>',
+          placeholder: '',
+          iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
+          validator: (v) => v.trim().length >= 3,
+          validMsg: 'Nama unit kerja tercatat.'
+        }));
 
         container.appendChild(createTextField({
           id: 'email_unit_kerja',
@@ -2051,7 +2003,6 @@
             title: '1. Identitas Peserta',
             stepIdx: 0,
             rows: [
-              ['Pelatihan PNBP', formData.setuju_pnbp ? 'Menyetujui biaya PNBP sesuai tarif yang berlaku' : 'Belum disetujui'],
               ['Nama Lengkap & Gelar', formData.nama_lengkap],
               ['NIP', formData.nip],
               ['Jenis Kelamin', formData.jenis_kelamin],
@@ -2074,11 +2025,11 @@
             title: '3. Informasi Instansi & Kontak',
             stepIdx: 2,
             rows: [
-              ['Nomor HP', formData.no_hp],
-              ['Email', formData.email_pribadi],
-              ['Nama Unit Kerja', formData.nama_unit_kerja],
+              ['Nomor WhatsApp', formData.no_hp],
+              ['Email Pribadi', formData.email_pribadi],
               ['Instansi/Provinsi Menaungi', formData.instansi_induk],
               ['Kabupaten/Kota / Unit Kemendag', formData.sub_unit_daerah || '-'],
+              ['Nama Unit Kerja', formData.nama_unit_kerja],
               ['Email Unit Kerja', formData.email_unit_kerja]
             ]
           },
@@ -2352,7 +2303,6 @@
       };
 
       if (currentStage === 0) {
-        if (!formData.setuju_pnbp) markError('setuju_pnbp', 'Anda harus mencentang pernyataan Pelatihan PNBP ini.');
         if (!(formData.nama_lengkap || '').trim()) markError('nama_lengkap', 'Nama lengkap beserta gelar wajib diisi.');
         if (!/^\d{18}$/.test(formData.nip || '')) markError('nip', 'NIP harus terdiri dari 18 digit angka.');
         if (!formData.jenis_kelamin) markError('jenis_kelamin');
@@ -2368,14 +2318,14 @@
         if (!formData.pegawai_berhak) markError('pegawai_berhak');
         if (!formData.pengawas_metrologi) markError('pengawas_metrologi');
       } else if (currentStage === 2) {
-        if (!/^0?\d{9,14}$/.test(formData.no_hp || '')) markError('no_hp', 'Masukkan nomor HP yang valid (9-15 digit).');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((formData.email_pribadi || '').trim())) markError('email_pribadi', 'Format email tidak valid.');
-        if (!(formData.nama_unit_kerja || '').trim()) markError('nama_unit_kerja', 'Nama unit kerja wajib diisi.');
+        if (!/^0?\d{9,14}$/.test(formData.no_hp || '')) markError('no_hp', 'Masukkan nomor WhatsApp yang valid (9-15 digit).');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((formData.email_pribadi || '').trim())) markError('email_pribadi', 'Format email pribadi tidak valid.');
         if (!formData.instansi_induk) markError('instansi_induk');
         const meta = INSTITUTIONS.find((i) => i.label === formData.instansi_induk);
         if (meta && meta.type !== 'none' && !(formData.sub_unit_daerah || '').trim()) {
           markError('sub_unit_daerah', 'Pilih atau isi unit kerja / Kabupaten / Kota.');
         }
+        if (!(formData.nama_unit_kerja || '').trim()) markError('nama_unit_kerja', 'Nama unit kerja wajib diisi.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((formData.email_unit_kerja || '').trim())) markError('email_unit_kerja', 'Format email unit kerja tidak valid.');
       } else if (currentStage === 3) {
         if (!formData.prioritas_1) markError('prioritas_1');
