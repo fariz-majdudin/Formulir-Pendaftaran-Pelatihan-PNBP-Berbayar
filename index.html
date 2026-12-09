@@ -1254,6 +1254,8 @@
 
     const KEMENDAG_UNITS = [
       'Direktorat Metrologi',
+      'Balai Pengujian UTTP',
+      'Balai Pengelolaan SUML',
       'BSML Regional I',
       'BSML Regional II',
       'BSML Regional III',
@@ -1876,8 +1878,8 @@
         container.appendChild(createTextField({
           id: 'nama_unit_kerja',
           label: 'Nama Unit Kerja',
-          exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>Bidang Metrologi Dinas Perindag Kota Pagar Alam</span></div>',
-          placeholder: '',
+          exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>1. UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>2. Bidang Metrologi Dinas Perindag Kota Pagar Alam</span></div>',
+          placeholder: 'Nama Unit Kerja',
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
           validator: (v) => v.trim().length >= 3,
           validMsg: 'Nama unit kerja tercatat.'
