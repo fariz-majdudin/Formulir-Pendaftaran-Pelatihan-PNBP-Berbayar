@@ -1753,14 +1753,6 @@
           text: 'Saya memahami dan menyetujui bahwa pelatihan yang dipilih merupakan pelatihan berbayar sesuai ketentuan yang berlaku.'
         }));
 
-    function renderStageFields() {
-      const container = document.getElementById('fieldsContainer');
-      container.innerHTML = '';
-
-      if (currentStage === 0) {
-        // Tahap 1: Disclaimer + Identitas Peserta
-        container.appendChild(createDisclaimerBox());
-
         container.appendChild(createTextField({
           id: 'nama_lengkap',
           label: 'Nama Lengkap beserta Gelar Akademik',
@@ -1917,7 +1909,7 @@
           id: 'nama_unit_kerja',
           label: 'Nama Unit Kerja',
           exampleHtml: '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span>Contoh Penamaan :</span><span>1. UPTD Metrologi Legal Dinas Perdagangan Kota Bandung<br/>2. Bidang Metrologi Dinas Perindag Kota Pagar Alam</span></div>',
-          placeholder: 'Nama Unit Kerja',
+          placeholder: '',
           iconSvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>',
           validator: (v) => v.trim().length >= 3,
           validMsg: 'Nama unit kerja tercatat.'
@@ -2143,29 +2135,7 @@
         ];
 
         consents.forEach((c) => {
-          const group = document.createElement('div');
-          group.className = 'field-group';
-          group.dataset.fid = c.id;
-          const checked = Boolean(formData[c.id]);
-
-          group.innerHTML = `
-            <label class="consent-item ${checked ? 'is-checked' : ''}">
-              <input type="checkbox" ${checked ? 'checked' : ''} />
-              <span>${escapeHtml(c.text)} <span class="req-star">*</span></span>
-            </label>
-            <div class="error-feedback">
-              <span class="err-txt">Anda harus mencentang pernyataan persetujuan ini.</span>
-            </div>
-          `;
-          const cb = group.querySelector('input');
-          const lbl = group.querySelector('.consent-item');
-          cb.addEventListener('change', () => {
-            formData[c.id] = cb.checked;
-            saveDraft();
-            lbl.classList.toggle('is-checked', cb.checked);
-            group.classList.remove('has-error');
-          });
-          container.appendChild(group);
+          container.appendChild(createConsentCheckbox(c));
         });
       }
     }
@@ -2343,6 +2313,7 @@
       };
 
       if (currentStage === 0) {
+        if (!formData.setuju_berbayar) markError('setuju_berbayar', 'Anda harus menyetujui pernyataan pelatihan berbayar terlebih dahulu.');
         if (!(formData.nama_lengkap || '').trim()) markError('nama_lengkap', 'Nama lengkap beserta gelar wajib diisi.');
         if (!/^\d{18}$/.test(formData.nip || '')) markError('nip', 'NIP harus terdiri dari 18 digit angka.');
         if (!formData.jenis_kelamin) markError('jenis_kelamin');
