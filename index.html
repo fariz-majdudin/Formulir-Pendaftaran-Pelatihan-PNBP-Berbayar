@@ -1715,6 +1715,44 @@
       return box;
     }
 
+    function createConsentCheckbox({ id, text }) {
+      const group = document.createElement('div');
+      group.className = 'field-group';
+      group.dataset.fid = id;
+      const checked = Boolean(formData[id]);
+
+      group.innerHTML = `
+        <label class="consent-item ${checked ? 'is-checked' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <span>${escapeHtml(text)} <span class="req-star">*</span></span>
+        </label>
+        <div class="error-feedback">
+          <span class="err-txt">Anda harus mencentang pernyataan persetujuan ini.</span>
+        </div>
+      `;
+      const cb = group.querySelector('input');
+      const lbl = group.querySelector('.consent-item');
+      cb.addEventListener('change', () => {
+        formData[id] = cb.checked;
+        saveDraft();
+        lbl.classList.toggle('is-checked', cb.checked);
+        group.classList.remove('has-error');
+      });
+      return group;
+    }
+
+    function renderStageFields() {
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = '';
+
+      if (currentStage === 0) {
+        // Tahap 1: Disclaimer + Pernyataan Berbayar + Identitas Peserta
+        container.appendChild(createDisclaimerBox());
+        container.appendChild(createConsentCheckbox({
+          id: 'setuju_berbayar',
+          text: 'Saya memahami dan menyetujui bahwa pelatihan yang dipilih merupakan pelatihan berbayar sesuai ketentuan yang berlaku.'
+        }));
+
     function renderStageFields() {
       const container = document.getElementById('fieldsContainer');
       container.innerHTML = '';
