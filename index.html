@@ -2323,6 +2323,10 @@
 
         const consents = [
           {
+            id: 'setuju_kebenaran',
+            text: 'Saya menyatakan bahwa seluruh data yang disampaikan adalah benar dan dapat digunakan untuk mencetak Sertifikat Pelatihan.'
+          },
+          {
             id: 'setuju_privasi',
             text: 'Saya menyetujui penggunaan data pribadi untuk keperluan administrasi dan penyelenggaraan pelatihan.'
           }
@@ -2579,6 +2583,7 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((formData.email_unit_kerja || '').trim())) markError('email_unit_kerja', 'Format email unit kerja tidak valid.');
       } else if (currentStage === 3) {
         if (!formData.prioritas_1) markError('prioritas_1');
+        if (formData.prioritas_1 && formData.prioritas_1 !== LAINNYA_TRAINING && !formData.alasan_1) markError('alasan_1');
         if (formData.prioritas_2 && !formData.alasan_2) markError('alasan_2');
         if (formData.prioritas_3 && !formData.alasan_3) markError('alasan_3');
         if (formData.prioritas_1 === LAINNYA_TRAINING && !(formData.usulan_pelatihan || '').trim()) {
