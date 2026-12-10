@@ -2323,10 +2323,6 @@
 
         const consents = [
           {
-            id: 'setuju_kebenaran',
-            text: 'Saya menyatakan bahwa seluruh data yang disampaikan adalah benar dan dapat digunakan untuk mencetak Sertifikat Pelatihan.'
-          },
-          {
             id: 'setuju_privasi',
             text: 'Saya menyetujui penggunaan data pribadi untuk keperluan administrasi dan penyelenggaraan pelatihan.'
           }
@@ -2603,7 +2599,6 @@
           markError('pas_foto', 'File Pas Foto 4x6 (JPG) wajib diunggah.');
         }
       } else if (currentStage === 5) {
-        if (!formData.setuju_kebenaran) markError('setuju_kebenaran');
         if (!formData.setuju_privasi) markError('setuju_privasi');
       }
 
