@@ -1259,7 +1259,7 @@
     /**
      * KONFIGURASI KATALOG & INTEGRASI LMS KUDAGANG (VERSI SEMUA JABATAN)
      * - Isi `webhookUrl` dengan Web App URL hasil deploy Google Apps Script baru yang terhubung ke spreadsheet baru Anda.
-     * - Daftar pelatihan & alasan pada `ALL_TRAININGS` terbuka untuk seluruh jabatan.
+     * - Daftar pelatihan pada `PELATIHAN_PNBP` hanya untuk PNS Jabatan Penera (skema PNBP).
      */
     const PORTAL_CONFIG = {
       storageKey: 'kudagang_portal_metrologi_2027_semua_jabatan_v1',
@@ -1399,36 +1399,22 @@
       { label: 'Papua Barat Daya', type: 'province', code: '91' }
     ];
 
-    // Katalog pelatihan resmi T.A. 2027 (terbuka untuk seluruh jabatan)
-    const ALL_TRAININGS = [
-      'Pelatihan Peneraan Neraca, Dacin, dan P3K Ak.1 ( 1 - 3 Februari 2027 ) - [ SELESAI SELEKSI ]',
-      'Pelatihan Peneraan TS., dan TBI P3K Ak.1 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan TS., dan TBI P3K Ak.2 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Pengawasan BDKT Berat dan Volume ( 1 - 3 Februari 2027 )',
-      'Pelatihan Pengawasan PU BBM ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan TBO Ak.1 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan PU BBM Ak.1 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan TBO Ak.2 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan PU BBM Ak.2 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Pengawasan BDKT Berat P3K ( 1 - 3 Februari 2027 )',
-      'Pelatihan Pengawasan PU BBM P3K ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan Timbangan Jembatan ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan TUM ( 1 - 3 Februari 2027 )',
-      'Pelatihan Verifikasi Besaran Massa - Anak Timbangan ( 1 - 3 Februari 2027 )',
-      'Pelatihan Verifikasi Besaran Volume - Bejana Ukur ( 1 - 3 Februari 2027 )',
-      'Pelatihan MOK ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan PPKL Ak.1 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Peneraan PPKL Ak.2 ( 1 - 3 Februari 2027 )',
-      'Pelatihan Pengawasan TBO ( 1 - 3 Februari 2027 )'
+    // Katalog pelatihan PNBP (Skema Berbayar) T.A. 2027 — hanya untuk PNS Jabatan Penera
+    const PELATIHAN_PNBP = [
+      'Pelatihan Peneraan TJ (PNBP) ( 8 - 10 Juni dan 14 - 15 Juni 2027 ) - [ Blended Learning ]',
+      'Pelatihan Peneraan Meter Air (PNBP) ( 23 - 25 Juni dan 28 - 29 Juni 2027 ) - [ Blended Learning ]',
+      'Pelatihan Peneraan TJ (PNBP) ( 14 - 16 Juli 2027 ) - [ Klasikal ]',
+      'Pelatihan Peneraan Meter Air (PNBP) ( 21 - 23 Juli 2027 ) - [ Klasikal ]',
+      'Pelatihan Peneraan TUTSIT (PNBP) ( 6 - 10 September 2027 ) - [ Klasikal ]'
     ];
 
     // Opsi khusus pada dropdown Prioritas 1: memunculkan kolom Usulan Pelatihan
     const LAINNYA_TRAINING = 'Pelatihan Lainnya';
 
     const TRAINING_CATALOG = {
-      penera: ALL_TRAININGS,
-      pengawasan: ALL_TRAININGS,
-      lainnya: ALL_TRAININGS
+      penera: PELATIHAN_PNBP,
+      pengawasan: [],
+      lainnya: []
     };
 
     const PRIORITY_REASONS = [
@@ -1515,18 +1501,13 @@
     }
 
     function getTrainingBranch() {
+      const isPNS = formData.status_kepegawaian === 'PNS';
       const j = formData.jabatan || '';
-      const key = j.startsWith('Penera')
-        ? 'penera'
-        : j.startsWith('Pengawas')
-          ? 'pengawas'
-          : j.startsWith('Pengamat')
-            ? 'pengamat'
-            : 'lainnya';
+      const eligible = isPNS && j.startsWith('Penera');
       return {
-        key,
-        label: 'Semua Pelatihan T.A. 2027 (Terbuka untuk Semua Jabatan)',
-        options: ALL_TRAININGS
+        key: eligible ? 'penera' : 'lainnya',
+        label: 'Pelatihan PNBP T.A. 2027 (khusus PNS Jabatan Penera)',
+        options: eligible ? TRAINING_CATALOG.penera : []
       };
     }
 
@@ -2100,7 +2081,7 @@
           validMsg: 'Email unit kerja valid.'
         }));
       } else if (currentStage === 3) {
-        // Tahap 4: Pilihan Pelatihan (Semua jabatan dapat memilih seluruh pelatihan)
+        // Tahap 4: Pilihan Pelatihan PNBP (khusus PNS Jabatan Penera)
         // Bersihkan draf lama yang masih memakai opsi "Tidak Ada" pada alasan prioritas 1
         if (formData.alasan_1 === 'Tidak Ada') {
           delete formData.alasan_1;
@@ -2114,6 +2095,17 @@
           <span>Menampilkan pilihan pelatihan untuk: <strong>${escapeHtml(branch.label)}</strong> (Jabatan Anda: ${escapeHtml(formData.jabatan === 'Lainnya' ? (formData.jabatan_lainnya || 'Lainnya') : (formData.jabatan || '-'))})</span>
         `;
         container.appendChild(badge);
+
+        if (!branch.options.length) {
+          const infoBox = document.createElement('div');
+          infoBox.className = 'branch-banner';
+          infoBox.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            <span>Pelatihan PNBP T.A. 2027 hanya tersedia untuk <strong>PNS dengan Jabatan Penera</strong>. Jalur jabatan Anda belum tersedia pada skema PNBP ini. Silakan menghubungi penyelenggara (BPAMM). Pendaftaran tidak dapat dilanjutkan.</span>
+          `;
+          container.appendChild(infoBox);
+          return;
+        }
 
         // Slot Usulan Pelatihan (muncul hanya jika Prioritas 1 = Pelatihan Lainnya).
         // Ditaruh di paling bawah tahap ini, tetapi dideklarasikan lebih dulu agar bisa dipakai onChange Prioritas 1.
@@ -2593,6 +2585,10 @@
         if (!(formData.nama_unit_kerja || '').trim()) markError('nama_unit_kerja', 'Nama unit kerja wajib diisi.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((formData.email_unit_kerja || '').trim())) markError('email_unit_kerja', 'Format email unit kerja tidak valid.');
       } else if (currentStage === 3) {
+        if (!getTrainingBranch().options.length) {
+          showToast('Pelatihan PNBP T.A. 2027 hanya untuk PNS Jabatan Penera.');
+          return false;
+        }
         if (!formData.prioritas_1) markError('prioritas_1');
         if (formData.prioritas_1 && formData.prioritas_1 !== LAINNYA_TRAINING && !formData.alasan_1) markError('alasan_1');
         if (formData.prioritas_2 && !formData.alasan_2) markError('alasan_2');
