@@ -1026,6 +1026,20 @@
       transform: translateY(-1px);
       box-shadow: 0 8px 18px -4px rgba(11, 94, 107, 0.55);
     }
+    
+    .btn-portal {
+      background: #ffffff;
+      color: var(--navy-900);
+      border-color: var(--border-input);
+      text-decoration: none;
+      padding: 10px 22px;
+    }
+
+    .btn-portal:hover {
+      background: var(--teal-50);
+      border-color: var(--teal-600);
+      color: var(--teal-700);
+    }
 
     .toast {
       position: fixed;
@@ -1252,7 +1266,8 @@
       // Ganti/isi dengan URL Web App Google Apps Script baru yang terhubung ke spreadsheet tujuan Anda:
       webhookUrl: 'https://script.google.com/macros/s/AKfycbwNSXuvUnRMBYRFZD1g3XVPp0rwN-yBJSYp2ZMDVPBjyYRr5fmfJyNX0SU9301lHAwr/exec',
       // Tempel link Google Drive (misal: https://drive.google.com/file/d/FILE_ID/view?usp=sharing) atau File ID gambar header di sini:
-      headerImageUrl: 'https://lh3.googleusercontent.com/d/1Cc8qyTuSQpuHU8sNbXaJs4f40nMqAEMZ'
+      headerImageUrl: 'https://lh3.googleusercontent.com/d/1Cc8qyTuSQpuHU8sNbXaJs4f40nMqAEMZ',
+      portalUtamaUrl: 'https://kudagang.kemendag.go.id/lms/course/view.php?id=1634&section=0'
     };
 
     const STAGES = [
@@ -2644,6 +2659,12 @@
       const btnNext = document.getElementById('btnNext');
       const completeSubmit = () => {
         localStorage.removeItem(PORTAL_CONFIG.storageKey);
+
+        const portalUrl = (PORTAL_CONFIG.portalUtamaUrl || '').trim();
+        const portalLinkHtml = /^https?:\/\//i.test(portalUrl)
+          ? `<a class="btn btn-portal" href="${escapeHtml(portalUrl)}" target="_top" rel="noopener">&larr; Kembali ke Portal Utama</a>`
+          : '';
+
         document.getElementById('mainCard').innerHTML = `
           <div style="text-align:center; padding: 36px 16px;">
             <div style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center;">
@@ -2652,10 +2673,13 @@
               </svg>
             </div>
             <h2 style="margin:0 0 8px; color:var(--navy-950); font-size:20px;">Pendaftaran Berhasil Dikirim</h2>
-            <p style="margin:0 0 22px; color:var(--text-muted); font-size:14px; max-width:500px; margin-inline:auto;">
-              Terima kasih, <strong>${escapeHtml(formData.nama_lengkap || 'Peserta')}</strong>. Pendaftaran Pelatihan Bidang Metrologi T.A. 2027 Anda telah tercatat.
+            <p style="margin:0 0 22px; color:var(--text-muted); font-size:14px; max-width:520px; margin-inline:auto;">
+              Terima kasih, <strong>${escapeHtml(formData.nama_lengkap || 'Peserta')}</strong>. Pendaftaran Pelatihan Bidang Mutu (Skema Berbayar / PNBP &amp; APBD) Anda telah tercatat.
             </p>
-            <button type="button" class="btn btn-next" onclick="location.reload()">Buat Pendaftaran Baru</button>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-next" onclick="location.reload()">Buat Pendaftaran Baru</button>
+              ${portalLinkHtml}
+            </div>
           </div>
         `;
         notifyParentHeight();
